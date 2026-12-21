@@ -1,0 +1,7 @@
+
+# Private files
+.grok/app-env.json
+.env
+.env.*
+node_modules/
+.tanstack/

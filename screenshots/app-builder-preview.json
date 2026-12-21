@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Game Hub",
+      "hasCanvas": false,
+      "bodyTextLen": 366,
+      "bodyTextHash": "81025a9f34a51ce781ff6d97add1545779f39fc309cbbc438502673f2f014510",
+      "bodyTextPrefix": "Game Hub Player level 1 0 FEATURED · SPACE RUNNER Ready to play?",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Game Hub",
+      "hasCanvas": false,
+      "bodyTextLen": 366,
+      "bodyTextHash": "81025a9f34a51ce781ff6d97add1545779f39fc309cbbc438502673f2f014510",
+      "bodyTextPrefix": "Game Hub Player level 1 0 FEATURED · SPACE RUNNER Ready to play?",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

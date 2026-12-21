@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game Hub</title>
+<meta name="claude:search" content="A small hub of four casual games: Fruit Match and Royal Gems (match-3 puzzles), Block Blast (drag block pieces onto a grid to clear lines) and Double Tiles (tap tiles into a tray to clear pairs). Looks like Royal Match, Block Blast and Tile Master.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfeaff;--board:#a9c4f5;--cell:#ffffff66;--ink:#1b2340;--btn:#1b2340;--btnt:#fff;--card:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#221848;--board:#3a2c6b;--cell:#ffffff18;--ink:#f3eeff;--btn:#ffd23f;--btnt:#221848;--card:#33275f}}
+:root[data-theme="dark"]{--bg:#221848;--board:#3a2c6b;--cell:#ffffff18;--ink:#f3eeff;--btn:#ffd23f;--btnt:#221848;--card:#33275f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+main{max-width:460px;margin:0 auto;padding:12px}
+section{display:none}section.on{display:block}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:20px;font-weight:700}
+.b{background:var(--btn);color:var(--btnt);border:0;border-radius:12px;padding:10px 18px;font:700 17px "Fredoka",system-ui,sans-serif;cursor:pointer}
+h1{text-align:center;margin:10px 0 16px;font-size:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:0;border-radius:18px;padding:18px 10px;color:var(--ink);font:inherit;cursor:pointer;text-align:center;box-shadow:0 4px 0 #0002}
+.card i{display:block;font-style:normal;font-size:46px}.card b{display:block;font-size:20px;margin:6px 0 2px}.card span{font-size:13px;opacity:.8}
+.hud{display:flex;text-align:center;margin-bottom:6px}.hud div{flex:1;font-size:14px}.hud b{display:block;font-size:26px;line-height:1.1}
+#goal{text-align:center;font-size:20px;margin:6px 0 10px;font-weight:700}
+.board{background:var(--board);padding:6px;border-radius:18px;position:relative}
+#bd{position:relative;width:100%;aspect-ratio:1;touch-action:none;background:conic-gradient(var(--cell) 25%,transparent 0 50%,var(--cell) 0 75%,transparent 0) 0 0/25% 25%;border-radius:12px;overflow:hidden}
+.t{position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:6%;transition:transform .28s ease-in;filter:drop-shadow(0 2px 0 #0003)}
+.g{display:block;width:100%;height:100%;background:radial-gradient(circle at 35% 28%,#fffc 0,#fff0 42%),var(--c);transition:transform .2s,opacity .2s}
+.fruit .t{padding:2%}.fruit .g{background:none;font-size:clamp(22px,8.4vw,38px);display:grid;place-items:center}
+.t.pop .g,.t.pop b{transform:scale(0);opacity:0}.t.sel .g{transform:scale(1.18)}
+.t b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:clamp(16px,6vw,26px);text-shadow:0 1px 3px #000a;transition:transform .2s,opacity .2s}
+.t[data-sp]{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 2px gold)}
+#combo{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:34px;font-weight:700;color:#fff;text-shadow:0 3px 0 #c2410c,0 0 12px #000a;pointer-events:none;opacity:0;transition:opacity .3s}#combo.on{opacity:1}
+#bb{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:10px;background:var(--cell);overflow:hidden}
+#bb{background:#0002}
+#bb div{box-shadow:inset 0 0 0 1.5px var(--board);border-radius:8px}
+#bb div.f,.gl{box-shadow:inset 0 4px 0 #fff7,inset 0 -5px 0 #0005,inset 0 0 0 1.5px #0003}
+#bb div.fl{animation:fl .33s forwards}
+@keyframes fl{50%{transform:scale(1.15);filter:brightness(2)}100%{transform:scale(0);opacity:0}}
+#bb div.pv{outline:2px dashed var(--ink);outline-offset:-4px}
+#pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.slot{height:104px;display:grid;place-items:center;touch-action:none;background:var(--board);border-radius:14px}
+.mini{display:grid;gap:0}.mini div{width:20px;height:20px;border-radius:4px}
+#ghost{position:fixed;z-index:20;pointer-events:none;display:grid;opacity:.92}
+#tl{position:relative;width:100%;aspect-ratio:1;background:var(--board);border-radius:16px}
+#tl button{position:absolute;border:2px solid var(--board);border-radius:14px;background:var(--card);font-size:clamp(20px,8vw,36px);padding:0;cursor:pointer;box-shadow:inset 0 -4px 0 #0003;transition:filter .2s,transform .25s,opacity .25s}#tl button.bl{filter:brightness(.5)}
+#tl button.x{transform:scale(0);opacity:0;pointer-events:none}
+#tray{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;background:var(--board);padding:6px;border-radius:14px}
+#tray div{aspect-ratio:1;border-radius:10px;background:var(--cell);display:grid;place-items:center;font-size:clamp(20px,7vw,32px)}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0a081e99;padding:20px;z-index:30}
+#msg.on{display:flex}#msg div{background:var(--bg);border-radius:20px;padding:26px;text-align:center;max-width:320px}#msg h2{margin:0 0 6px;font-size:28px}
+.tip{font-size:13px;text-align:center;margin-top:10px;opacity:.8}
+@media (prefers-reduced-motion:reduce){.t,.g{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="menu" class="on">
+<h1>Game Hub 🎮</h1>
+<div class="grid2">
+<button class="card" onclick="go('fruit')"><i>🍓</i><b>Fruit Match</b><span>Fruit swap karo, 3 match</span></button>
+<button class="card" onclick="go('royal')"><i>👑</i><b>Royal Gems</b><span>Levels, rocket aur bomb</span></button>
+<button class="card" onclick="go('block')"><i>🧱</i><b>Block Blast</b><span>Blocks rakho, lines todo</span></button>
+<button class="card" onclick="go('tile')"><i>🀄</i><b>Double Tiles</b><span>Tiles chuno, pair banao</span></button>
+</div>
+</section>
+<section id="m3">
+<div class="bar"><button class="b" onclick="home()">← Menu</button><span id="mtitle"></span></div>
+<div class="hud"><div>Level<b id="lv"></b></div><div>Moves<b id="mv"></b></div><div>Score<b id="sc"></b></div></div>
+<div id="goal"></div>
+<div class="board"><div id="bd"></div><div id="combo"></div></div>
+<div class="tip">Swipe ya tap karke swap karo.</div>
+</section>
+<section id="blk">
+<div class="bar"><button class="b" onclick="home()">← Menu</button><span id="bbs"></span></div>
+<div class="board"><div id="bb"></div></div>
+<div id="pcs"></div>
+<div class="tip">Piece ko pakad kar board par chhodo. Poori line bhar jaye to tut jati hai.</div>
+</section>
+<section id="til">
+<div class="bar"><button class="b" onclick="home()">← Menu</button><span id="tls"></span><button class="b" onclick="tileStart()">Restart</button></div>
+<div id="tl"></div>
+<div id="tray"></div>
+<div class="tip">Tile par tap karo. Dark tile ke upar tile hai, pehle use hatao. Do same tiles tray mein aate hi hat jate hain. Tray 7 se bhar gaya to haar.</div>
+</section>
+</main>
+<div id="msg"><div><h2 id="mt"></h2><p id="mp"></p><button class="b" id="mb"></button></div></div>
+<script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ac=null;
+let cur="menu";
+const VOICE={fruit:["sine",1.25,0],royal:["triangle",1,1],block:["square",.8,0],tile:["sawtooth",.9,0],menu:["sine",1,0]};
+function noise(d,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const x=ac.createBufferSource(),g=ac.createGain(),h=ac.createBiquadFilter();h.type="highpass";h.frequency.value=2500;g.gain.value=v;x.buffer=b;x.connect(h);h.connect(g);g.connect(ac.destination);x.start()}catch(e){}}
+function snd(f,d=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const V=VOICE[cur],t=ac.currentTime;
+[1,V[2]?2.01:0].forEach((m,i)=>{if(!m)return;const o=ac.createOscillator(),g=ac.createGain();o.type=V[0];o.frequency.setValueAtTime(f*V[1]*m*1.25,t);o.frequency.exponentialRampToValueAtTime(f*V[1]*m,t+.05);g.gain.setValueAtTime(i?.05:.13,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)});
+if(cur==="tile"||cur==="block")noise(.05,.12);
+navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+let S={fruit:1,royal:1,block:0,bl:1,tile:1};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("hub")||"{}"))}catch(e){}
+function save(){try{localStorage.setItem("hub",JSON.stringify(S))}catch(e){}}
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id))}
+function box(t,p,b,f){$("mt").textContent=t;$("mp").textContent=p;$("mb").textContent=b;$("mb").onclick=()=>{$("msg").classList.remove("on");f()};$("msg").classList.add("on")}
+function home(){gid++;cur="menu";snd(400,.06);show("menu")}
+function go(k){cur=k;snd(520,.08);if(k==="block"){show("blk");bbStart()}else if(k==="tile"){show("til");tileStart()}else{mode=k;show("m3");start()}}
+
+/* ---------- Match-3 (Fruit + Royal) ---------- */
+const N=8,COL=["#ff4d6d","#ffb703","#9b5de5","#2dc653","#3a86ff","#ff7b00"],FR=["🍓","🍋","🍇","🍏","🍊","🍒"];
+const SH=["circle(50%)","polygon(50% 0,100% 50%,50% 100%,0 50%)","polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)","inset(6% round 22%)","polygon(50% 0,100% 100%,0 100%)","polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)"];
+const ICON={h:"↔",v:"↕",b:"✸"},rnd=()=>Math.floor(Math.random()*types);
+let types=5,tg=[0],gots=[0],mode="fruit",cells,busy=false,sel=null,moves=0,score=0,target=0,need=0,got=0,down=null,gid=0;
+function place(o,r,c){o.r=r;o.c=c;o.el.style.transform=`translate(${c*100}%,${r*100}%)`}
+function style(o){const g=o.el.firstChild;if(mode==="fruit"){g.textContent=FR[o.t];g.style.cssText=""}else{g.textContent="";g.style.cssText=`--c:${COL[o.t]};clip-path:${SH[o.t]}`}}
+function mk(r,c,t,from){
+  const el=document.createElement("div");el.className="t";el.innerHTML="<i class=g></i><b></b>";
+  const o={t,sp:null,el};el._o=o;style(o);
+  el.style.transform=`translate(${c*100}%,${(from??r)*100}%)`;$("bd").appendChild(el);
+  if(from!=null)el.offsetWidth;place(o,r,c);return o;
+}
+function runs(){
+  const R=[];
+  for(let r=0;r<N;r++){let c=0;while(c<N){const o=cells[r][c];if(!o){c++;continue}let k=c;while(k+1<N&&cells[r][k+1]&&cells[r][k+1].t===o.t)k++;
+    if(k-c>=2)R.push({a:Array.from({length:k-c+1},(_,x)=>r*N+c+x),d:"h"});c=k+1}}
+  for(let c=0;c<N;c++){let r=0;while(r<N){const o=cells[r][c];if(!o){r++;continue}let k=r;while(k+1<N&&cells[k+1][c]&&cells[k+1][c].t===o.t)k++;
+    if(k-r>=2)R.push({a:Array.from({length:k-r+1},(_,x)=>(r+x)*N+c),d:"v"});r=k+1}}
+  return R;
+}
+const at=i=>cells[i/N|0][i%N];
+function swap(a,b){const ra=a.r,ca=a.c,rb=b.r,cb=b.c;cells[rb][cb]=a;cells[ra][ca]=b;place(a,rb,cb);place(b,ra,ca)}
+function hasMove(){
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const a=cells[r][c];if(a.sp)return true;
+    for(const [dr,dc] of [[0,1],[1,0]]){if(r+dr>=N||c+dc>=N)continue;const b=cells[r+dr][c+dc];
+      cells[r][c]=b;cells[r+dr][c+dc]=a;const ok=runs().length;cells[r][c]=a;cells[r+dr][c+dc]=b;if(ok)return true}}
+  return false;
+}
+function shuffle(){do{cells.flat().forEach(o=>{o.t=rnd();style(o)})}while(runs().length||!hasMove())}
+function hud(){
+  $("lv").textContent=S[mode];$("mv").textContent=moves;$("sc").textContent=score;
+  $("goal").innerHTML=mode==="fruit"?`Fruits clear karo ${Math.min(got,need)} / ${need}`:tg.map((t,i)=>`<span style="display:inline-block;width:22px;height:22px;vertical-align:-4px;background:${COL[t]};clip-path:${SH[t]}"></span> ${Math.min(gots[i],need)}/${need}`).join("&nbsp;&nbsp; ");
+}
+function start(){
+  gid++;busy=false;const L=S[mode];
+  $("mtitle").textContent=mode==="fruit"?"Fruit Match":"Royal Gems";
+  $("bd").className=mode==="fruit"?"fruit":"";$("bd").innerHTML="";cells=Array.from({length:N},()=>Array(N).fill(null));
+  types=L<3?4:L<8?5:6;tg=[L%types];if(mode==="royal"&&L>=4)tg.push((L+2)%types===tg[0]?(L+3)%types:(L+2)%types);need=mode==="fruit"?26+L*6:8+L*2+(tg.length>1?0:3);moves=mode==="fruit"?Math.max(14,24-(L>>1)):Math.max(13,22-(L>>1));gots=tg.map(()=>0);got=0;score=0;sel=null;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){let t;do{t=rnd()}while((c>1&&cells[r][c-1].t===t&&cells[r][c-2].t===t)||(r>1&&cells[r-1][c].t===t&&cells[r-2][c].t===t));cells[r][c]=mk(r,c,t)}
+  if(!hasMove())shuffle();hud();
+}
+async function clearTiles(set,make,my){
+  const q=[...set],proc=new Set();
+  while(q.length){const i=q.pop();const o=at(i);if(!o||!o.sp||proc.has(i))continue;proc.add(i);const r=i/N|0,c=i%N,add=[];
+    if(o.sp==="h")for(let x=0;x<N;x++)add.push(r*N+x);
+    else if(o.sp==="v")for(let x=0;x<N;x++)add.push(x*N+c);
+    else for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N)add.push(rr*N+cc)}
+    add.forEach(k=>{if(!set.has(k)){set.add(k);q.push(k)}})}
+  make.forEach(m=>set.delete(m.pos));
+  set.forEach(i=>{const o=at(i);if(!o)return;if(mode==="fruit")got++;else{const k=tg.indexOf(o.t);if(k>=0)gots[k]++}score+=10;o.el.classList.add("pop");cells[i/N|0][i%N]=null;setTimeout(()=>o.el.remove(),260)});
+  make.forEach(m=>{const o=at(m.pos);if(o){o.sp=m.sp;o.el.dataset.sp=m.sp;o.el.lastChild.textContent=ICON[m.sp]}});
+  hud();await sleep(260);if(my!==gid)return false;
+  for(let c=0;c<N;c++){let w=N-1;
+    for(let r=N-1;r>=0;r--){const o=cells[r][c];if(o){if(w!==r){cells[w][c]=o;cells[r][c]=null;place(o,w,c)}w--}}
+    for(let r=w;r>=0;r--)cells[r][c]=mk(r,c,rnd(),r-w-1)}
+  await sleep(340);return my===gid;
+}
+async function resolve(hint,my){
+  let combo=0;
+  while(true){
+    const R=runs();if(!R.length)break;combo++;
+    const set=new Set(),make=[];
+    R.forEach(x=>{x.a.forEach(i=>set.add(i));
+      if(mode==="royal"&&x.a.length>=4){const pos=x.a.find(i=>hint.includes(i))??x.a[x.a.length>>1];
+        if(!make.some(m=>m.pos===pos))make.push({pos,sp:x.a.length>=5?"b":(x.d==="h"?"v":"h")})}});
+    snd(380+combo*90);
+    if(combo>1){const e=$("combo");e.textContent="Combo x"+combo+"!";e.classList.add("on");setTimeout(()=>e.classList.remove("on"),700)}
+    if(!await clearTiles(set,make,my))return false;hint=[];
+  }
+  return true;
+}
+async function trySwap(a,b){
+  const my=gid;busy=true;if(sel){sel.el.classList.remove("sel");sel=null}
+  swap(a,b);snd(300,.08);await sleep(290);if(my!==gid)return;
+  if(!runs().length&&!a.sp&&!b.sp){swap(a,b);await sleep(290);busy=false;return}
+  moves--;hud();
+  const ia=a.r*N+a.c,ib=b.r*N+b.c;
+  if(!runs().length){const s=new Set();if(a.sp)s.add(ia);if(b.sp)s.add(ib);snd(200,.25);if(!await clearTiles(s,[],my))return}
+  if(!await resolve([ia,ib],my))return;
+  if(mode==="fruit"?got>=need:gots.every(v=>v>=need)){snd(700,.4);const L=S[mode];S[mode]=L+1;save();box("Level "+L+" clear! 🎉","Score "+score,"Next level",start);return}
+  if(moves<=0){snd(180,.4);box("Moves khatam","Goal poora nahi hua.","Retry",start);return}
+  if(!hasMove())shuffle();
+  busy=false;
+}
+function pick(o){
+  if(busy)return;
+  snd(450,.05);if(!sel){sel=o;o.el.classList.add("sel");return}
+  const s=sel;s.el.classList.remove("sel");
+  if(s===o){sel=null;return}
+  if(Math.abs(s.r-o.r)+Math.abs(s.c-o.c)===1){sel=null;trySwap(s,o)}else{sel=o;o.el.classList.add("sel")}
+}
+$("bd").addEventListener("pointerdown",e=>{const t=e.target.closest(".t");if(t)down={o:t._o,x:e.clientX,y:e.clientY}});
+window.addEventListener("pointerup",e=>{
+  if(!down||busy){down=null;return}
+  const {o,x,y}=down;down=null;const dx=e.clientX-x,dy=e.clientY-y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<16){pick(o);return}
+  const h=Math.abs(dx)>Math.abs(dy),r=o.r+(h?0:Math.sign(dy)),c=o.c+(h?Math.sign(dx):0);
+  if(r>=0&&r<N&&c>=0&&c<N&&cells[r][c])trySwap(o,cells[r][c]);
+});
+
+/* ---------- Block Blast ---------- */
+const SP=[[[1]],[[1,1]],[[1,1,1]],[[1,1,1,1]],[[1],[1]],[[1],[1],[1]],[[1],[1],[1],[1]],[[1,1],[1,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,0],[1,0],[1,1]],[[1,1,1],[1,0,0]],[[1,1,1],[0,1,0]],[[1,1,0],[0,1,1]],[[0,1],[0,1],[1,1]]];
+const BC=["#ff4d6d","#ffb703","#9b5de5","#2dc653","#3a86ff","#ff7b00"];
+let bg=[],pcs=[],bs=0,drag=null,ghost=null,bbLock=false,goal=0;
+function newPcs(){const L=S.bl,pool=SP.slice(Math.min(L>>1,5),Math.min(8+L,SP.length));pcs=[0,1,2].map(()=>({m:pool[Math.floor(Math.random()*pool.length)],c:1+Math.floor(Math.random()*6)}))}
+function bbStart(){const L=S.bl;bg=Array(64).fill(0);for(let i=0;i<Math.min(3+L*2,22);i++)bg[Math.floor(Math.random()*64)]=1+Math.floor(Math.random()*6);bs=0;goal=120+L*80;bbLock=false;newPcs();bbDraw()}
+function bbDraw(){
+  $("bb").innerHTML=bg.map(v=>`<div class="${v?"f":""}" style="background:${v?BC[v-1]:"transparent"}"></div>`).join("");
+  $("pcs").innerHTML="";
+  pcs.forEach((p,i)=>{const s=document.createElement("div");s.className="slot";
+    if(p){const m=document.createElement("div");m.className="mini";m.style.gridTemplateColumns=`repeat(${p.m[0].length},20px)`;
+      p.m.forEach(row=>row.forEach(v=>{const d=document.createElement("div");if(v){d.style.background=BC[p.c-1];d.className="gl"}m.appendChild(d)}));s.appendChild(m);
+      s.addEventListener("pointerdown",e=>startDrag(i,e))}
+    $("pcs").appendChild(s)});
+  $("bbs").textContent="Lv "+S.bl+"  "+bs+"/"+goal+"  Best "+S.block;
+}
+const fits=(p,r,c)=>p.m.every((row,y)=>row.every((v,x)=>!v||(r+y>=0&&r+y<8&&c+x>=0&&c+x<8&&!bg[(r+y)*8+c+x])));
+function startDrag(i,e){if(bbLock)return;snd(380,.06);
+  e.preventDefault();drag=i;const p=pcs[i],cs=$("bb").clientWidth/8;
+  ghost=document.createElement("div");ghost.id="ghost";ghost.style.gridTemplateColumns=`repeat(${p.m[0].length},${cs}px)`;
+  p.m.forEach(row=>row.forEach(v=>{const d=document.createElement("div");d.style.cssText=`width:${cs}px;height:${cs}px;border-radius:6px;background:${v?BC[p.c-1]:"transparent"}`;if(v)d.className="gl";ghost.appendChild(d)}));
+  document.body.appendChild(ghost);moveDrag(e);
+}
+function target8(e){
+  const p=pcs[drag],cs=$("bb").clientWidth/8,br=$("bb").getBoundingClientRect(),w=p.m[0].length*cs,h=p.m.length*cs;
+  const left=e.clientX-w/2,top=e.clientY-h-40;ghost.style.left=left+"px";ghost.style.top=top+"px";
+  return [Math.round((top-br.top)/cs),Math.round((left-br.left)/cs)];
+}
+function moveDrag(e){
+  const [r,c]=target8(e);const cs=[...$("bb").children];cs.forEach(d=>d.classList.remove("pv"));
+  const p=pcs[drag];if(fits(p,r,c))p.m.forEach((row,y)=>row.forEach((v,x)=>{if(v)cs[(r+y)*8+c+x].classList.add("pv")}));
+}
+window.addEventListener("pointermove",e=>{if(drag!==null&&ghost)moveDrag(e)});
+window.addEventListener("pointerup",async e=>{
+  if(drag===null||!ghost)return;
+  const [r,c]=target8(e),i=drag,p=pcs[i];ghost.remove();ghost=null;drag=null;
+  [...$("bb").children].forEach(d=>d.classList.remove("pv"));
+  if(!fits(p,r,c)){snd(140,.12);return}
+  p.m.forEach((row,y)=>row.forEach((v,x)=>{if(v){bg[(r+y)*8+c+x]=p.c;bs++}}));pcs[i]=null;snd(420,.1);bbDraw();
+  const clr=new Set();let lines=0;const K=[...Array(8).keys()];
+  for(let k=0;k<8;k++){if(K.every(j=>bg[k*8+j])){lines++;K.forEach(j=>clr.add(k*8+j))}
+    if(K.every(j=>bg[j*8+k])){lines++;K.forEach(j=>clr.add(j*8+k))}}
+  if(lines){bbLock=true;const cs=[...$("bb").children];clr.forEach(k=>cs[k].classList.add("fl"));snd(600+lines*90,.3);await sleep(340);clr.forEach(k=>bg[k]=0);bs+=lines*10*lines;bbLock=false}
+  if(pcs.every(x=>!x))newPcs();
+  if(bs>S.block){S.block=bs;save()}
+  bbDraw();
+  if(bs>=goal){snd(800,.4);const L=S.bl;S.bl=L+1;save();box("Level "+L+" clear! 🎉","Agla level mushkil hoga","Next level",bbStart);return}
+  const alive=pcs.some(q=>q&&(()=>{for(let a=0;a<8;a++)for(let b=0;b<8;b++)if(fits(q,a,b))return true;return false})());
+  if(!alive){snd(180,.4);box("Game over","Score "+bs+" / "+goal,"Retry level",bbStart)}
+});
+
+/* ---------- Double Tiles ---------- */
+const TE=["🍎","🍌","🍇","🐱","🐶","⭐","🌸","🚗","🎈","🐟","🍕"];
+let tl=[],tray=[],tlock=false;
+function tileStart(){
+  const L=S.tile,a=L<3?4:L<5?5:6,lay=L<2?1:L<4?2:L<7?3:4,ty=Math.min(L+3,11),pos=[];
+  for(let k=0;k<lay;k++)for(let i=0;i<a-k;i++)for(let j=0;j<a-k;j++)pos.push({k,x:i+.5*k,y:j+.5*k});
+  if(pos.length%2)pos.splice(Math.floor(Math.random()*a*a),1);
+  const t2=[];for(let p=0;p<pos.length/2;p++)t2.push(TE[p%ty],TE[p%ty]);
+  for(let i=t2.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t2[i],t2[j]]=[t2[j],t2[i]]}
+  tl=pos.map((p,i)=>({...p,e:t2[i],gone:false,b:null}));tray=[];tlock=false;
+  const sz=100/a;$("tl").innerHTML="";
+  tl.forEach((o,i)=>{const b=document.createElement("button");b.textContent=o.e;b.style.cssText=`left:${o.x*sz}%;top:${o.y*sz}%;width:${sz}%;height:${sz}%;z-index:${o.k+1}`;b.onclick=()=>tileTap(i);o.b=b;$("tl").appendChild(b)});
+  tileDraw();
+}
+const tBlocked=o=>tl.some(q=>!q.gone&&q.k>o.k&&Math.abs(q.x-o.x)<1&&Math.abs(q.y-o.y)<1);
+function tileDraw(){
+  $("tray").innerHTML="";for(let i=0;i<7;i++){const d=document.createElement("div");d.textContent=tray[i]||"";$("tray").appendChild(d)}
+  tl.forEach(o=>o.b.classList.toggle("bl",!o.gone&&tBlocked(o)));
+  $("tls").textContent="Level "+S.tile+" | Bache "+tl.filter(o=>!o.gone).length;
+}
+async function tileTap(i){
+  const o=tl[i];if(tlock||o.gone)return;
+  if(tBlocked(o)){snd(140,.12);return}
+  const tr=tray;o.gone=true;o.b.classList.add("x");tray.push(o.e);snd(420+tray.length*40,.08);tileDraw();
+  const e=o.e;
+  if(tray.filter(x=>x===e).length>=2){tlock=true;await sleep(280);if(tr!==tray)return;for(let k=0;k<2;k++)tray.splice(tray.lastIndexOf(e),1);snd(700,.22);tileDraw();tlock=false}
+  if(tl.every(q=>q.gone)&&!tray.length){snd(800,.4);const L=S.tile;S.tile=L+1;save();box("Level "+L+" clear! 🎉","Agla level aur mushkil hai","Next level",tileStart)}
+  else if(tray.length>=7){snd(180,.4);box("Tray bhar gaya","Dobara try karo","Retry",tileStart)}
+}
+</script>
+</body>
+</html>
