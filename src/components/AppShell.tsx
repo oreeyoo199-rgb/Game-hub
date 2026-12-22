@@ -48,6 +48,12 @@ export function AppShell() {
   const [askReset, setAskReset] = useState(false);
   const [note, setNote] = useState("");
   const [draft, setDraft] = useState("Pilot");
+  const [intro, setIntro] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntro(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useLayoutEffect(() => {
     useHub.getState().hydrate();
@@ -97,6 +103,15 @@ export function AppShell() {
 
   return (
     <div className="sky" dir={isRtl(hub.settings.lang) && !isGame(screen) ? "rtl" : "ltr"}>
+      {intro && (
+        <div className="intro-screen">
+          <div className="intro-logo"><Gamepad2 size={46} /></div>
+          <h1>GAME HUB</h1>
+          <p>YOUR ARCADE ADVENTURE</p>
+          <div className="intro-track"><span /></div>
+          <small>LOADING GAMES...</small>
+        </div>
+      )}
       {isGame(screen) ? (
         <GameView
           id={screen}
