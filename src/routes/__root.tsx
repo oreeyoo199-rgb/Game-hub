@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#070B18" },
       {
         name: "description",
-        content: "Fruit Match, Space Runner, Block Blast and Double Tiles in one arcade hub.",
+        content: "Play free browser games including Fruit Match, Space Runner, Block Blast and Double Tiles. Enjoy casual arcade games, improve your scores and have fun on Game Hub.",
       },
     ],
     links: [
