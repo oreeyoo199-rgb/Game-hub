@@ -3,4 +3,13 @@
   <url>
     <loc>https://game-hub-beige-phi.vercel.app/</loc>
   </url>
+  <url>
+    <loc>https://game-hub-beige-phi.vercel.app/about</loc>
+  </url>
+  <url>
+    <loc>https://game-hub-beige-phi.vercel.app/contact</loc>
+  </url>
+  <url>
+    <loc>https://game-hub-beige-phi.vercel.app/privacy</loc>
+  </url>
 </urlset>
