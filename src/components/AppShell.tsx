@@ -275,6 +275,11 @@ export function AppShell() {
             <NavButton icon={<Trophy size={18} />} label={tr("achievements")} on={tab === "ach"} onClick={() => go("ach")} />
             <NavButton icon={<Settings size={18} />} label={tr("settings")} on={tab === "settings"} onClick={() => go("settings")} />
           </nav>
+          <footer style={{ textAlign: "center", padding: "14px 8px 24px", fontSize: 12 }}>
+            <a href="/about">About</a>{" · "}
+            <a href="/contact">Contact</a>{" · "}
+            <a href="/privacy">Privacy Policy</a>
+          </footer>
         </div>
       )}
 
